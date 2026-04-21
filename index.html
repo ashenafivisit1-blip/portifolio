@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>✨ NEO PORTFOLIO | Ultimate Admin Suite</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 20%, #f0f4ff, #e6e9ff);
+            color: #1e293b;
+            line-height: 1.5;
+            transition: background 0.3s ease;
+        }
+        .container { max-width: 1300px; margin: 0 auto; padding: 1.5rem; }
+        
+        /* Enhanced section styles with BLACK border, black box-shadow right/top */
+        section {
+            background: rgba(255,255,250,0.96);
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            padding: 1.8rem 2rem;
+            margin-bottom: 2rem;
+            border: 3px solid #000000;  /* Black border 3px */
+            box-shadow: -8px -8px 20px rgba(0,0,0,0.25), 0 8px 20px rgba(0,0,0,0.1);
+            transition: all 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        section:hover {
+            transform: translateY(-5px);
+            box-shadow: -12px -12px 25px rgba(0,0,0,0.3), 0 15px 30px rgba(0,0,0,0.15);
+            border-color: #1a1a1a;
+        }
+        
+        .menu-toggle {
+            position: fixed; top: 25px; right: 25px; width: 55px; height: 55px;
+            background: linear-gradient(135deg, #ff9a5f, #ff6f61);
+            border-radius: 30px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 1001; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+        .menu-toggle:hover { transform: scale(1.05) rotate(5deg); }
+        .side-menu {
+            position: fixed; top: 0; right: -360px; width: 320px; height: 100vh;
+            background: rgba(255, 248, 240, 0.98); backdrop-filter: blur(12px);
+            box-shadow: -8px 0 30px rgba(0,0,0,0.15); z-index: 1000;
+            transition: right 0.3s ease; overflow-y: auto;
+        }
+        .side-menu.active { right: 0; }
+        .menu-header { background: linear-gradient(125deg, #ff8c42, #ff3b6f); padding: 2rem 1.5rem; text-align: center; color: white; }
+        .menu-header img { width: 85px; height: 85px; border-radius: 50%; border: 4px solid #ffdd99; object-fit: cover; }
+        .menu-items { padding: 1.2rem; }
+        .menu-item { padding: 12px 18px; margin: 6px 0; border-radius: 40px; display: flex; align-items: center; gap: 14px; font-weight: 600; cursor: pointer; background: rgba(255,255,245,0.8); transition: all 0.25s; }
+        .menu-item i { width: 28px; color: #ff6b4a; transition: transform 0.2s; }
+        .menu-item:hover { background: #ffd6b0; transform: translateX(6px); }
+        .menu-item:hover i { transform: scale(1.1);}
+        .menu-item.active { background: linear-gradient(90deg, #ff9966, #ff5e62); color: white; }
+        .menu-item.active i { color: white; }
+        .overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); z-index: 999; display: none; }
+        .overlay.active { display: block; }
+        .section-title { font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, #f97316, #ec4899, #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; border-left: 6px solid #facc15; padding-left: 1rem; margin-bottom: 1.2rem; }
+        .profile-section { background: linear-gradient(135deg, #1f1c2c, #2a1e3c); color: white; text-align: center; border-color: #000000; }
+        .profile-photo { position: relative; width: 140px; margin: 0 auto 1rem; }
+        .profile-photo img { width: 140px; height: 140px; border-radius: 50%; border: 4px solid #ffb347; object-fit: cover; transition: transform 0.3s; }
+        .profile-photo img:hover { transform: scale(1.02); }
+        .change-photo-btn { position: absolute; bottom: 5px; right: 5px; background: #ffc107; border-radius: 50%; width: 38px; height: 38px; display: none; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
+        .change-photo-btn:hover { background: #ffaa00; transform: scale(1.05);}
+        .admin-only { display: none !important; }
+        .admin-mode .admin-only { display: inline-flex !important; }
+        .admin-mode .change-photo-btn { display: flex !important; }
+        .admin-mode .skill-actions i, .admin-mode .plan-tag i, .admin-mode .delete-file { display: inline-block !important; }
+        .admin-mode .contact-edit { display: block !important; }
+        
+        .btn-primary, .btn-secondary, .btn-danger, .btn-success {
+            padding: 10px 24px; border-radius: 60px; border: none; font-weight: 700;
+            cursor: pointer; transition: all 0.25s ease; font-size: 0.9rem; display: inline-flex;
+            align-items: center; gap: 8px; margin: 6px 8px 6px 0;
+        }
+        .btn-primary { background: linear-gradient(95deg, #ff8c42, #ff3b6f); color: white; box-shadow: 0 2px 8px rgba(255,60,0,0.3);}
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(255,60,0,0.4);}
+        .btn-secondary { background: #64748b; color: white; }
+        .btn-secondary:hover { background: #475569; transform: translateY(-2px);}
+        .btn-success { background: #2b9348; color: white; }
+        .btn-success:hover { background: #1f773a; transform: translateY(-2px);}
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-danger:hover { background: #b91c1c; transform: translateY(-2px);}
+        .form-row { margin-bottom: 18px; display: flex; flex-direction: column; gap: 6px; }
+        .form-row label { font-weight: 700; color: #334155; font-size: 0.9rem; }
+        .form-row input, .form-row textarea, .form-row select {
+            padding: 12px 16px; border-radius: 60px; border: 1.5px solid #e2e8f0;
+            font-family: inherit; font-size: 0.95rem; transition: 0.2s;
+        }
+        .form-row input:focus, .form-row select:focus { border-color: #000000; outline: none; box-shadow: 0 0 0 3px rgba(0,0,0,0.2);}
+        .modal-footer { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; justify-content: flex-end; }
+        .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px,1fr)); gap: 1.5rem; }
+        .skill-category { background: #ffffffdb; border-radius: 1.5rem; padding: 1.2rem; box-shadow: 0 6px 14px rgba(0,0,0,0.05); transition: all 0.3s; border: 1px solid #000000;}
+        .skill-category:hover { transform: translateY(-4px); box-shadow: 0 15px 30px rgba(0,0,0,0.1);}
+        .projects-grid, .certificates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 1.8rem; }
+        .project-card, .certificate-card { background: white; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 12px 25px rgba(0,0,0,0.08); transition: all 0.35s ease; cursor: pointer; border: 1px solid #333333;}
+        .project-card:hover, .certificate-card:hover { transform: translateY(-8px) scale(1.01); box-shadow: 0 25px 40px rgba(0,0,0,0.15); border-color: #000000;}
+        .project-image { height: 180px; background-size: cover; background-position: center; position: relative; transition: transform 0.5s;}
+        .project-card:hover .project-image { transform: scale(1.02);}
+        .project-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: none; gap: 10px; align-items: center; justify-content: center; backdrop-filter: blur(3px);}
+        .project-card:hover .project-overlay { display: flex; }
+        .view-btn, .run-btn { background: #ff884d; border: none; padding: 6px 14px; border-radius: 30px; color: white; font-weight: 600; cursor: pointer; margin: 0 4px; transition: 0.2s;}
+        .view-btn:hover, .run-btn:hover { transform: scale(1.05); filter: brightness(1.05);}
+        .run-btn { background: #2b9348; }
+        .contact-grid { display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: center; }
+        .contact-item { background: white; padding: 1rem 1.8rem; border-radius: 3rem; text-align: center; min-width: 160px; cursor: pointer; transition: all 0.25s; box-shadow: 0 5px 12px rgba(0,0,0,0.05); border: 1px solid #333333; }
+        .contact-item:hover { transform: translateY(-6px) scale(1.02); background: #fff0e0; box-shadow: 0 15px 25px rgba(0,0,0,0.1); border-color: #000000;}
+        .files-section { background: #fff7ed; border: 3px solid #000000; }
+        .file-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); }
+        .file-item { background: white; border-radius: 1rem; padding: 12px; display: flex; align-items: center; gap: 14px; transition: all 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid #cccccc;}
+        .file-item:hover { transform: translateX(6px); background: #fff9ef; box-shadow: 0 8px 20px rgba(0,0,0,0.1);}
+        .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 2000; align-items: center; justify-content: center; }
+        .modal.active { display: flex; animation: fadeInModal 0.2s ease;}
+        @keyframes fadeInModal { from { opacity: 0; transform: scale(0.97);} to { opacity: 1; transform: scale(1);}}
+        .modal-content { background: white; border-radius: 2rem; max-width: 550px; width: 90%; padding: 1.8rem; max-height: 85vh; overflow-y: auto; border-top: 8px solid #000000; box-shadow: 0 30px 50px rgba(0,0,0,0.3);}
+        .plan-tag { background: linear-gradient(115deg, #ffb347, #ff6b6b); padding: 6px 18px; border-radius: 40px; color: white; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s;}
+        .plan-tag:hover { transform: translateY(-3px); box-shadow: 0 6px 12px rgba(0,0,0,0.15);}
+        footer { text-align: center; padding: 1.5rem; border-radius: 2rem; background: #131b2c; color: #ffdd99; margin-top: 1rem; transition: 0.2s;}
+        .flex-btns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 8px; }
+        .password-mini { max-width: 280px; margin: 0 auto; }
+        .admin-badge { background: #000000; border-radius: 30px; padding: 2px 12px; font-size: 0.7rem; margin-left: 8px; color: white;}
+    </style>
+</head>
+<body>
+
+<div class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></div>
+<div class="side-menu" id="sideMenu">
+    <div class="menu-header"><img src="https://randomuser.me/api/portraits/men/32.jpg" id="menuProfileImg"><h3 id="menuName">Ashenafi Tadele</h3><p id="menuRole">Full Stack Developer</p></div>
+    <div class="menu-items">
+        <div class="menu-item active" data-section="profile"><i class="fas fa-user"></i> Profile</div>
+        <div class="menu-item" data-section="about"><i class="fas fa-info-circle"></i> About</div>
+        <div class="menu-item" data-section="skills"><i class="fas fa-code"></i> MySkills</div>
+        <div class="menu-item" data-section="projects"><i class="fas fa-folder-open"></i> Projects</div>
+        <div class="menu-item" data-section="certificates"><i class="fas fa-certificate"></i> Certificates</div>
+        <div class="menu-item" data-section="future"><i class="fas fa-rocket"></i> Future Plan</div>
+        <div class="menu-item" data-section="contact"><i class="fas fa-address-book"></i> Contact Me</div>
+        <div class="menu-item" data-section="files"><i class="fas fa-lock"></i> File Vault</div>
+        <div class="menu-item" id="adminMenuItem"><i class="fas fa-user-shield"></i> Admin Login</div>
+        <div class="menu-item" id="adminLogoutBtn" style="display: none;"><i class="fas fa-sign-out-alt"></i> Admin Logout</div>
+    </div>
+</div>
+<div class="overlay" id="overlay"></div>
+
+<div class="container">
+    <section id="profile" class="profile-section"><div class="profile-photo"><img src="https://randomuser.me/api/portraits/men/32.jpg" id="profileImg"><div class="change-photo-btn admin-only" onclick="openPhotoModal()"><i class="fas fa-camera"></i></div></div><h1 id="profileName">Ashenafi Tadele</h1><p id="profileTitle">Full Stack Developer</p><p id="profilePhone">📞 +125-925****96</p><button class="btn-primary admin-only" onclick="openEditProfileModal()"><i class="fas fa-edit"></i> Edit Profile</button></section>
+    <section id="about"><h2 class="section-title">  About Me</h2><p id="aboutText"> Creative full-stack developer with 6+ years of crafting high-performance web apps.</p><p id="aboutText2">💡 Passionate about AI, open source, and mentoring.</p><button class="btn-primary admin-only" onclick="openEditAboutModal()">Edit About</button></section>
+    <section id="skills"><h2 class="section-title"> My Skills</h2><div class="flex-btns"><button class="btn-primary admin-only" onclick="openAddCategoryModal()"><i class="fas fa-folder-plus"></i> Add Category</button><button class="btn-success admin-only" onclick="openAddSkillModal()"><i class="fas fa-plus-circle"></i> Add Skill</button></div><div class="skills-grid" id="skillsContainer"></div></section>
+    <section id="projects"><h2 class="section-title"> My Projects</h2><button class="btn-primary admin-only" onclick="openAddProjectModal()">Add Project</button><div class="projects-grid" id="projectsContainer"></div></section>
+    <section id="certificates"><h2 class="section-title"> Certificates</h2><button class="btn-primary admin-only" onclick="openAddCertificateModal()">Add Certificate</button><div class="certificates-grid" id="certificatesContainer"></div></section>
+    <section id="future"><h2 class="section-title">Future Plans</h2><button class="btn-primary admin-only" onclick="openAddPlanModal()">Add Plan</button><div class="future-plans" id="futurePlansContainer" style="display: flex; flex-wrap: wrap; gap: 12px;"></div></section>
+    <section id="contact"><h2 class="section-title">  Contact Admin</h2><div class="contact-grid" id="contactContainer"></div><p style="margin-top:1rem; text-align:center; font-size:0.8rem;">Click any card to connect — Admin can edit links</p></section>
+    <section id="files" class="files-section"><h2 class="section-title"><i class="fas fa-database"></i> Secure File Vault</h2><div class="files-status"><div class="lock-status"><i class="fas fa-lock" id="lockIcon"></i> <span id="lockStatusText">Locked</span></div><button class="btn-primary" id="lockToggleBtn" onclick="toggleFileLock()"><i class="fas fa-lock"></i> Lock Files</button></div><div class="files-password-container" id="filesPasswordContainer"><div class="form-row password-mini"><label>🔐 Vault Password</label><input type="password" id="filesPassword" placeholder="Enter password"></div><button class="btn-success" onclick="unlockFiles()">Unlock Vault</button></div><div class="files-content" id="filesContent"><button class="btn-primary admin-only" onclick="openAddFileModal()"><i class="fas fa-upload"></i> Add File</button><div id="filesCategories"><div class="file-category"><h3>📸 Images</h3><div id="imagesList" class="file-list"></div></div><div class="file-category"><h3>🎬 Videos</h3><div id="videosList" class="file-list"></div></div><div class="file-category"><h3>🎵 Audio</h3><div id="audioList" class="file-list"></div></div><div class="file-category"><h3>📄 Documents</h3><div id="documentsList" class="file-list"></div></div></div></div></section>
+    <footer>© 2025 Portfolio of Ashenafi</footer>
+</div>
+
+<!-- MODALS -->
+<div class="modal" id="adminLoginModal"><div class="modal-content"><h2>  Admin Login <span style="font-size:0.8rem;">(persistent session)</span></h2><div class="form-row"><label>Username</label><input type="text" id="adminUsername"></div><div class="form-row"><label>Password</label><input type="password" id="adminPassword"></div><div class="modal-footer"><button class="btn-success" onclick="adminLogin()">Login</button><button class="btn-secondary" onclick="closeModal('adminLoginModal')">Cancel</button></div></div></div>
+<div class="modal" id="editProfileModal"><div class="modal-content"><h2>Edit Profile</h2><div class="form-row"><label>Name</label><input type="text" id="editName"></div><div class="form-row"><label>Title</label><input type="text" id="editTitle"></div><div class="form-row"><label>Phone</label><input type="text" id="editPhone"></div><div class="modal-footer"><button class="btn-success" onclick="saveProfile()">Save</button><button class="btn-secondary" onclick="closeModal('editProfileModal')">Cancel</button></div></div></div>
+<div class="modal" id="editAboutModal"><div class="modal-content"><h2>Edit About</h2><div class="form-row"><label>About Text 1</label><textarea id="editAbout1" rows="2"></textarea></div><div class="form-row"><label>About Text 2</label><textarea id="editAbout2" rows="2"></textarea></div><div class="modal-footer"><button class="btn-success" onclick="saveAbout()">Save</button><button class="btn-secondary" onclick="closeModal('editAboutModal')">Cancel</button></div></div></div>
+<div class="modal" id="addSkillModal"><div class="modal-content"><h2>Add/Edit Skill</h2><div class="form-row"><label>Select Category</label><select id="skillCategorySelect"></select></div><div class="form-row"><label>Skill Name</label><input type="text" id="skillName"></div><div class="form-row"><label>Percentage (%)</label><input type="number" id="skillPercentage"></div><div class="modal-footer"><button class="btn-success" onclick="saveSkill()">Save</button><button class="btn-secondary" onclick="closeModal('addSkillModal')">Cancel</button></div></div></div>
+<div class="modal" id="addCategoryModal"><div class="modal-content"><h2>Add Skill Category</h2><div class="form-row"><label>Category Name</label><input type="text" id="newCategoryName"></div><div class="modal-footer"><button class="btn-success" onclick="addNewCategory()">Create</button><button class="btn-secondary" onclick="closeModal('addCategoryModal')">Cancel</button></div></div></div>
+<div class="modal" id="addProjectModal"><div class="modal-content"><h2>Add Project</h2><div class="form-row"><label>Project Title</label><input type="text" id="projectTitle"></div><div class="form-row"><label>Description</label><textarea id="projectDescription" rows="2"></textarea></div><div class="form-row"><label>Live Demo URL</label><input type="url" id="projectLiveUrl"></div><div class="form-row"><label>Code Snippet</label><textarea id="projectCode" rows="3"></textarea></div><div class="form-row"><label>Project Image</label><input type="file" id="projectImageFile" accept="image/*"></div><div class="modal-footer"><button class="btn-success" onclick="saveProject()">Save</button><button class="btn-secondary" onclick="closeModal('addProjectModal')">Cancel</button></div></div></div>
+<div class="modal" id="addCertificateModal"><div class="modal-content"><h2>Add Certificate</h2><div class="form-row"><label>Name</label><input type="text" id="certificateName"></div><div class="form-row"><label>Issuer</label><input type="text" id="certificateIssuer"></div><div class="form-row"><label>Year</label><input type="text" id="certificateYear"></div><div class="form-row"><label>Image</label><input type="file" id="certificateImageFile" accept="image/*"></div><div class="modal-footer"><button class="btn-success" onclick="saveCertificate()">Save</button><button class="btn-secondary" onclick="closeModal('addCertificateModal')">Cancel</button></div></div></div>
+<div class="modal" id="addPlanModal"><div class="modal-content"><h2>Add Future Plan</h2><div class="form-row"><label>Plan Name</label><input type="text" id="planName"></div><div class="modal-footer"><button class="btn-success" onclick="addPlan()">Add</button><button class="btn-secondary" onclick="closeModal('addPlanModal')">Cancel</button></div></div></div>
+<div class="modal" id="editContactModal"><div class="modal-content"><h2>Edit Contact</h2><div class="form-row"><label>Display Text</label><input type="text" id="contactValue"></div><div class="form-row"><label>Full URL</label><input type="url" id="contactUrl"></div><div class="modal-footer"><button class="btn-success" onclick="saveContact()">Save</button><button class="btn-secondary" onclick="closeModal('editContactModal')">Cancel</button></div></div></div>
+<div class="modal" id="addFileModal"><div class="modal-content"><h2>Upload to Vault</h2><div class="form-row"><label>File Name</label><input type="text" id="fileName"></div><div class="form-row"><label>Type</label><select id="fileType"><option>image</option><option>video</option><option>audio</option><option>document</option></select></div><div class="form-row"><label>Choose File</label><input type="file" id="fileInput"></div><div class="modal-footer"><button class="btn-success" onclick="saveFile()">Upload</button><button class="btn-secondary" onclick="closeModal('addFileModal')">Cancel</button></div></div></div>
+<div class="modal" id="viewCodeModal"><div class="modal-content"><h2>📄 Source Code</h2><pre id="codeDisplay" style="background:#1e1e2f;color:#f0f0f0;padding:1rem; border-radius:1rem;"></pre><div class="modal-footer"><button class="btn-secondary" onclick="closeModal('viewCodeModal')">Close</button></div></div></div>
+<div class="modal" id="viewCertificateModal"><div class="modal-content"><h2>Certificate</h2><img id="certificateFullImage" style="max-width:100%; border-radius:1rem;"><p id="certificateDetails" style="margin-top:10px;"></p><div class="modal-footer"><button class="btn-secondary" onclick="closeModal('viewCertificateModal')">Close</button></div></div></div>
+<div class="modal" id="changePhotoModal"><div class="modal-content"><h2>Change Photo</h2><div class="form-row"><label>New Photo</label><input type="file" id="profilePhotoFile" accept="image/*"></div><div class="modal-footer"><button class="btn-success" onclick="changePhoto()">Update</button><button class="btn-secondary" onclick="closeModal('changePhotoModal')">Cancel</button></div></div></div>
+
+<script>
+    // CREDENTIALS: username: admin, password: admin1234 , File vault: file123
+    let isAdminMode = false, isFileVaultUnlocked = false;
+    let currentContactType = null, currentEditingElem = null;
+    const ADMIN_CRED = { username: 'admin', password: 'admin2018ec' };
+    const VAULT_PW = 'file123';
+    
+    function checkSession() { if (sessionStorage.getItem('neo_admin_session') === 'active') { isAdminMode = true; updateAdminUI(); } }
+    function adminLogin() { 
+        let u = document.getElementById('adminUsername').value; 
+        let p = document.getElementById('adminPassword').value; 
+        if(u === ADMIN_CRED.username && p === ADMIN_CRED.password) { 
+            isAdminMode = true; 
+            sessionStorage.setItem('neo_admin_session', 'active'); 
+            updateAdminUI(); 
+            alert('✅ Admin mode active — No repeated password needed until logout'); 
+            closeModal('adminLoginModal'); 
+            document.getElementById('adminUsername').value = ''; 
+            document.getElementById('adminPassword').value = ''; 
+        } else alert('❌ Invalid please enter valid admin password'); 
+    }
+    function adminLogout() { if(confirm('Logout admin?')) { isAdminMode = false; sessionStorage.removeItem('neo_admin_session'); updateAdminUI(); alert('Admin mode off'); } }
+    function updateAdminUI() { document.body.classList.toggle('admin-mode', isAdminMode); document.getElementById('adminMenuItem').style.display = isAdminMode ? 'none' : 'flex'; document.getElementById('adminLogoutBtn').style.display = isAdminMode ? 'flex' : 'none'; if(isFileVaultUnlocked) displayFilesByCategory(); }
+    
+    // FILE VAULT with password file123
+    function loadFiles() { if(!localStorage.getItem('fileVault')) localStorage.setItem('fileVault', JSON.stringify([{name:"Abstract Ocean", type:"image", data:"https://picsum.photos/id/104/800/600"},{name:"Demo Video", type:"video", data:"https://www.w3schools.com/html/mov_bbb.mp4"},{name:"Chill Beat", type:"audio", data:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"},{name:"Dev Guide", type:"document", data:"https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"}])); }
+    function displayFilesByCategory() { if(!isFileVaultUnlocked) return; let files = JSON.parse(localStorage.getItem('fileVault')||'[]'); ['imagesList','videosList','audioList','documentsList'].forEach(id=>document.getElementById(id).innerHTML=''); files.forEach((f,i)=>{ let div = document.createElement('div'); div.className='file-item'; let icon = f.type==='image'?'fa-image':f.type==='video'?'fa-video':f.type==='audio'?'fa-music':'fa-file-pdf'; div.innerHTML=`<i class="fas ${icon}" style="font-size:28px; color:#000000;"></i><div><b>${escapeHtml(f.name)}</b><br><small>${f.type}</small></div><div><button class="btn-primary" style="padding:5px 12px;" onclick="viewFile(${i})">View</button>${isAdminMode?`<button class="btn-danger" style="padding:5px 12px; margin-left:6px;" onclick="deleteFile(${i})">🗑️</button>`:''}</div>`; if(f.type==='image') document.getElementById('imagesList').appendChild(div); else if(f.type==='video') document.getElementById('videosList').appendChild(div); else if(f.type==='audio') document.getElementById('audioList').appendChild(div); else document.getElementById('documentsList').appendChild(div); }); }
+    function viewFile(idx){ let files=JSON.parse(localStorage.getItem('fileVault')); let f=files[idx]; let win=window.open(); if(f.type==='image') win.document.write(`<img src="${f.data}" style="max-width:100%">`); else if(f.type==='video') win.document.write(`<video controls src="${f.data}" style="width:100%"></video>`); else if(f.type==='audio') win.document.write(`<audio controls src="${f.data}"></audio>`); else win.location.href=f.data; }
+    function deleteFile(idx){ if(!isAdminMode) return; let files=JSON.parse(localStorage.getItem('fileVault')); files.splice(idx,1); localStorage.setItem('fileVault',JSON.stringify(files)); if(isFileVaultUnlocked) displayFilesByCategory(); alert('File deleted'); }
+    function unlockFiles(){ let pw=document.getElementById('filesPassword').value; if(pw===VAULT_PW){ isFileVaultUnlocked=true; document.getElementById('filesPasswordContainer').style.display='none'; document.getElementById('filesContent').style.display='block'; document.getElementById('lockIcon').className='fas fa-lock-open'; document.getElementById('lockStatusText').innerText='Unlocked'; displayFilesByCategory(); } else alert('Wrong vault password (only admin viwes)'); document.getElementById('filesPassword').value=''; }
+    function toggleFileLock(){ if(isFileVaultUnlocked){ isFileVaultUnlocked=false; document.getElementById('filesPasswordContainer').style.display='block'; document.getElementById('filesContent').style.display='none'; document.getElementById('lockIcon').className='fas fa-lock'; document.getElementById('lockStatusText').innerText='Locked'; } else alert('Please enter password to unlock'); }
+    function openAddFileModal(){ if(!isAdminMode) return alert('Admin only'); openModal('addFileModal'); }
+    function saveFile(){ let name=document.getElementById('fileName').value.trim()||'upload'; let type=document.getElementById('fileType').value; let file=document.getElementById('fileInput').files[0]; if(!file) return alert('Select file'); let reader=new FileReader(); reader.onload=e=>{ let files=JSON.parse(localStorage.getItem('fileVault')||'[]'); files.push({name,type,data:e.target.result}); localStorage.setItem('fileVault',JSON.stringify(files)); if(isFileVaultUnlocked) displayFilesByCategory(); closeModal('addFileModal'); alert('✅ Uploaded!'); }; reader.readAsDataURL(file); }
+    
+    // Skills, Projects, Certificates (fully functional)
+    function refreshCategoryDropdown() { let select=document.getElementById('skillCategorySelect'); if(!select) return; let cats=[...document.querySelectorAll('#skillsContainer .skill-category')].map(c=>c.querySelector('h3').innerText.split(' ')[0]); select.innerHTML=(cats.length?cats:['Frontend','Backend']).map(c=>`<option value="${c}">${c}</option>`).join(''); }
+    function renderSkills(){ let container=document.getElementById('skillsContainer'); container.innerHTML=`<div class="skill-category"><h3>Frontend <i class="fas fa-trash-alt admin-only" onclick="deleteCategory(this)"></i></h3><div class="skill-item"><span class="skill-name">React</span><div class="skill-progress"><div class="skill-progress-bar" style="width:92%"></div></div><span>92%</span><div class="skill-actions"><i class="fas fa-edit admin-only" onclick="editSkillElem(this)"></i><i class="fas fa-trash admin-only" onclick="deleteSkillElem(this)"></i></div></div></div><div class="skill-category"><h3>Backend <i class="fas fa-trash-alt admin-only" onclick="deleteCategory(this)"></i></h3><div class="skill-item"><span class="skill-name">Node.js</span><div class="skill-progress"><div class="skill-progress-bar" style="width:85%"></div></div><span>85%</span><div class="skill-actions"><i class="fas fa-edit admin-only" onclick="editSkillElem(this)"></i><i class="fas fa-trash admin-only" onclick="deleteSkillElem(this)"></i></div></div></div>`; refreshCategoryDropdown(); }
+    function openAddCategoryModal(){ if(isAdminMode) openModal('addCategoryModal'); }
+    function addNewCategory(){ let name=document.getElementById('newCategoryName').value.trim(); if(!name) return; let div=document.createElement('div'); div.className='skill-category'; div.innerHTML=`<h3>${name} <i class="fas fa-trash-alt admin-only" onclick="deleteCategory(this)"></i></h3>`; document.getElementById('skillsContainer').appendChild(div); closeModal('addCategoryModal'); refreshCategoryDropdown(); alert(`Category ${name} added`); }
+    function deleteCategory(el){ if(confirm('Delete category?')) el.closest('.skill-category').remove(); refreshCategoryDropdown(); }
+    function openAddSkillModal(){ if(!isAdminMode) return; refreshCategoryDropdown(); currentEditingElem=null; document.getElementById('skillName').value=''; document.getElementById('skillPercentage').value='80'; openModal('addSkillModal'); }
+    function saveSkill(){ let cat=document.getElementById('skillCategorySelect').value; let name=document.getElementById('skillName').value.trim(); let perc=document.getElementById('skillPercentage').value; if(!name) return; let target=[...document.querySelectorAll('#skillsContainer .skill-category')].find(c=>c.querySelector('h3').innerText.startsWith(cat)); if(!target){ target=document.createElement('div'); target.className='skill-category'; target.innerHTML=`<h3>${cat} <i class="fas fa-trash-alt admin-only" onclick="deleteCategory(this)"></i></h3>`; document.getElementById('skillsContainer').appendChild(target);} let item=document.createElement('div'); item.className='skill-item'; item.innerHTML=`<span class="skill-name">${name}</span><div class="skill-progress"><div class="skill-progress-bar" style="width:${perc}%"></div></div><span>${perc}%</span><div class="skill-actions"><i class="fas fa-edit admin-only" onclick="editSkillElem(this)"></i><i class="fas fa-trash admin-only" onclick="deleteSkillElem(this)"></i></div>`; target.appendChild(item); closeModal('addSkillModal'); refreshCategoryDropdown(); alert('Skill added'); }
+    function editSkillElem(el){ let item=el.closest('.skill-item'); document.getElementById('skillName').value=item.querySelector('.skill-name').innerText; document.getElementById('skillPercentage').value=item.querySelector('span:last-child').innerText.replace('%',''); currentEditingElem=item; openModal('addSkillModal'); let old=window.saveSkill; window.saveSkill=function(){ if(currentEditingElem){ currentEditingElem.querySelector('.skill-name').innerText=document.getElementById('skillName').value; let span=currentEditingElem.querySelector('span:last-child'); span.innerText=document.getElementById('skillPercentage').value+'%'; currentEditingElem.querySelector('.skill-progress-bar').style.width=document.getElementById('skillPercentage').value+'%'; closeModal('addSkillModal'); currentEditingElem=null;} else old(); }; setTimeout(()=>{ window.saveSkill=old; },200);}
+    function deleteSkillElem(el){ if(confirm('Delete skill?')) el.closest('.skill-item').remove();}
+    function initProjects(){ document.getElementById('projectsContainer').innerHTML=`<div class="project-card" data-code="console.log('Ecommerce')" data-live="https://github.com"><div class="project-image" style="background-image:url('https://picsum.photos/id/20/400/200')"></div><div class="project-info"><h3>UrbanCart</h3><p>MERN Stack</p><div><button class="view-btn" onclick="viewProjectCode(this)">Code</button><button class="run-btn" onclick="runProjectLive(this)">Demo</button></div><div class="project-overlay admin-only"><button onclick="editProjectCard(this)"><i class='fas fa-edit'></i></button><button onclick="deleteProjectCard(this)"><i class='fas fa-trash'></i></button></div></div></div>`; }
+    function viewProjectCode(btn){ let code=btn.closest('.project-card').getAttribute('data-code')||'// no code'; document.getElementById('codeDisplay').innerText=code; openModal('viewCodeModal'); }
+    function runProjectLive(btn){ let url=btn.closest('.project-card').getAttribute('data-live'); if(url && url!='#') window.open(url,'_blank'); else alert('No live URL'); }
+    function openAddProjectModal(){ if(isAdminMode) openModal('addProjectModal'); }
+    function saveProject(){ let title=document.getElementById('projectTitle').value.trim(); if(!title) return; let container=document.getElementById('projectsContainer'); let card=document.createElement('div'); card.className='project-card'; card.setAttribute('data-code',document.getElementById('projectCode').value); card.setAttribute('data-live',document.getElementById('projectLiveUrl').value||'#'); card.innerHTML=`<div class="project-image" style="background-image:url('https://picsum.photos/id/26/400/200')"></div><div class="project-info"><h3>${title}</h3><p>${document.getElementById('projectDescription').value}</p><div><button class="view-btn" onclick="viewProjectCode(this)">Code</button><button class="run-btn" onclick="runProjectLive(this)">Demo</button></div><div class="project-overlay admin-only"><button onclick="editProjectCard(this)"><i class='fas fa-edit'></i></button><button onclick="deleteProjectCard(this)"><i class='fas fa-trash'></i></button></div></div>`; container.appendChild(card); closeModal('addProjectModal'); alert('Project added'); }
+    function deleteProjectCard(btn){ if(confirm('Delete project?')) btn.closest('.project-card').remove(); }
+    function editProjectCard(){ alert('Edit feature: update manually'); }
+    function initCertificates(){ document.getElementById('certificatesContainer').innerHTML=`<div class="certificate-card"><div class="certificate-image" style="background-image:url('https://picsum.photos/id/100/300/150')"></div><div class="certificate-info"><h4>Java Pro</h4><p>Oracle | 2024</p><button class="view-btn" onclick="viewCert(this)">View</button><i class="fas fa-edit admin-only" onclick="editCert(this)"></i><i class="fas fa-trash admin-only" onclick="deleteCert(this)"></i></div></div>`; }
+    function viewCert(btn){ let card=btn.closest('.certificate-card'); let img=card.querySelector('.certificate-image').style.backgroundImage.slice(5,-2); let details=card.querySelector('p').innerText; let name=card.querySelector('h4').innerText; document.getElementById('certificateFullImage').src=img; document.getElementById('certificateDetails').innerHTML=`<strong>${name}</strong><br>${details}`; openModal('viewCertificateModal'); }
+    function editCert(){ alert('Admin edit certificate'); }
+    function deleteCert(btn){ if(confirm('Delete?')) btn.closest('.certificate-card').remove(); }
+    function openAddCertificateModal(){ if(isAdminMode) openModal('addCertificateModal'); }
+    function saveCertificate(){ let name=document.getElementById('certificateName').value, issuer=document.getElementById('certificateIssuer').value, year=document.getElementById('certificateYear').value, file=document.getElementById('certificateImageFile').files[0]; if(!name||!issuer||!year||!file) return alert('Fill all'); let reader=new FileReader(); reader.onload=e=>{ let container=document.getElementById('certificatesContainer'); let card=document.createElement('div'); card.className='certificate-card'; card.innerHTML=`<div class="certificate-image" style="background-image:url('${e.target.result}')"></div><div class="certificate-info"><h4>${name}</h4><p>${issuer} | ${year}</p><button class="view-btn" onclick="viewCert(this)">View</button><i class="fas fa-edit admin-only" onclick="editCert(this)"></i><i class="fas fa-trash admin-only" onclick="deleteCert(this)"></i></div></div>`; container.appendChild(card); closeModal('addCertificateModal'); alert('Certificate added'); }; reader.readAsDataURL(file); }
+    function renderFuturePlans(){ document.getElementById('futurePlansContainer').innerHTML=`<span class="plan-tag">Kubernetes <i class="fas fa-times admin-only" onclick="deletePlanTag(this)"></i></span><span class="plan-tag">WebAssembly <i class="fas fa-times admin-only" onclick="deletePlanTag(this)"></i></span>`; }
+    function openAddPlanModal(){ if(isAdminMode) openModal('addPlanModal'); }
+    function addPlan(){ let val=document.getElementById('planName').value.trim(); if(!val) return; let tag=document.createElement('span'); tag.className='plan-tag'; tag.innerHTML=`${val} <i class="fas fa-times admin-only" onclick="deletePlanTag(this)"></i>`; document.getElementById('futurePlansContainer').appendChild(tag); closeModal('addPlanModal'); alert('Plan added'); }
+    function deletePlanTag(el){ if(confirm('Remove plan?')) el.parentElement.remove(); }
+    
+    // UPDATED Social contacts: Only Email, Telegram, Instagram, Facebook (removed WhatsApp, LinkedIn, GitHub, Twitter)
+    function buildContact(){ let cont=document.getElementById('contactContainer'); cont.innerHTML=`
+        <div class="contact-item" data-link="mailto:admin@neo.dev"><i class="fas fa-envelope"></i><h4>Email</h4><p>admin@neo.dev</p><i class="fas fa-edit contact-edit admin-only" onclick="editContactItem(this)"></i></div>
+        <div class="contact-item" data-link="https://t.me/neo_admin"><i class="fab fa-telegram"></i><h4>Telegram</h4><p>@neo_admin</p><i class="fas fa-edit contact-edit admin-only" onclick="editContactItem(this)"></i></div>
+        <div class="contact-item" data-link="https://instagram.com/neo.dev"><i class="fab fa-instagram"></i><h4>Instagram</h4><p>@neo.dev</p><i class="fas fa-edit contact-edit admin-only" onclick="editContactItem(this)"></i></div>
+        <div class="contact-item" data-link="https://facebook.com/neoportfolio"><i class="fab fa-facebook"></i><h4>Facebook</h4><p>Neo Portfolio</p><i class="fas fa-edit contact-edit admin-only" onclick="editContactItem(this)"></i></div>
+    `; document.querySelectorAll('.contact-item').forEach(el=>{ el.addEventListener('click',(e)=>{ if(e.target.classList.contains('fa-edit')) return; let link=el.getAttribute('data-link'); if(link) window.open(link,'_blank'); }); }); }
+    function editContactItem(el){ if(!isAdminMode) return; let item=el.closest('.contact-item'); currentContactType=item; document.getElementById('contactValue').value=item.querySelector('p').innerText; document.getElementById('contactUrl').value=item.getAttribute('data-link'); openModal('editContactModal'); }
+    function saveContact(){ if(currentContactType){ currentContactType.querySelector('p').innerText=document.getElementById('contactValue').value; currentContactType.setAttribute('data-link',document.getElementById('contactUrl').value); closeModal('editContactModal'); alert('Contact updated'); } }
+    function openEditProfileModal(){ if(isAdminMode){ document.getElementById('editName').value=document.getElementById('profileName').innerText; document.getElementById('editTitle').value=document.getElementById('profileTitle').innerText; document.getElementById('editPhone').value=document.getElementById('profilePhone').innerText.replace('📞 ',''); openModal('editProfileModal');} }
+    function saveProfile(){ document.getElementById('profileName').innerText=document.getElementById('editName').value; document.getElementById('profileTitle').innerText=document.getElementById('editTitle').value; document.getElementById('profilePhone').innerText='📞 '+document.getElementById('editPhone').value; document.getElementById('menuName').innerText=document.getElementById('editName').value; closeModal('editProfileModal'); alert('Profile updated');}
+    function openEditAboutModal(){ if(isAdminMode){ document.getElementById('editAbout1').value=document.getElementById('aboutText').innerText; document.getElementById('editAbout2').value=document.getElementById('aboutText2').innerText; openModal('editAboutModal');} }
+    function saveAbout(){ document.getElementById('aboutText').innerText=document.getElementById('editAbout1').value; document.getElementById('aboutText2').innerText=document.getElementById('editAbout2').value; closeModal('editAboutModal'); alert('About updated');}
+    function openPhotoModal(){ if(isAdminMode) openModal('changePhotoModal');}
+    function changePhoto(){ let file=document.getElementById('profilePhotoFile').files[0]; if(file){ let reader=new FileReader(); reader.onload=e=>{ document.getElementById('profileImg').src=e.target.result; document.getElementById('menuProfileImg').src=e.target.result; }; reader.readAsDataURL(file); closeModal('changePhotoModal'); alert('Photo updated');} }
+    function openModal(id){ document.getElementById(id).classList.add('active'); }
+    function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+    function escapeHtml(str){ return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; return '&gt;';}); }
+    
+    document.querySelectorAll('.menu-item[data-section]').forEach(i=>i.addEventListener('click',()=>{ let sec=i.getAttribute('data-section'); document.getElementById(sec).scrollIntoView({behavior:'smooth'}); document.getElementById('sideMenu').classList.remove('active'); document.getElementById('overlay').classList.remove('active'); }));
+    document.getElementById('menuToggle').onclick=()=>{ document.getElementById('sideMenu').classList.toggle('active'); document.getElementById('overlay').classList.toggle('active');};
+    document.getElementById('overlay').onclick=()=>{ document.getElementById('sideMenu').classList.remove('active'); document.getElementById('overlay').classList.remove('active');};
+    document.getElementById('adminMenuItem').onclick=()=>openModal('adminLoginModal');
+    document.getElementById('adminLogoutBtn').onclick=()=>adminLogout();
+    
+    loadFiles(); renderSkills(); initProjects(); initCertificates(); renderFuturePlans(); buildContact(); checkSession(); updateAdminUI();
+    document.getElementById('filesContent').style.display='none';
+    document.getElementById('filesPasswordContainer').style.display='block';
+</script>
+</body>
+</html>
